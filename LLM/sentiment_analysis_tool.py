@@ -6,7 +6,7 @@ from config import HF_API_KEY
 
 MODEL="sentence-transformers/all-MiniLM-L6-v2"
 THRESHOLD=0.72
-client=InferenceClient(model=MODEL, provider="hf_interface", token=HF_API_KEY)
+client=InferenceClient(model=MODEL, provider="auto", token=HF_API_KEY)
 
 DEMOS=[
     {"how to delete my account","how do i remove my account"},
