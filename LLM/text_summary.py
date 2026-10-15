@@ -8,7 +8,7 @@ default_model = "google/pegasus-xsum"
 def query(payload, model_name=default_model):
     """Summarize text using selected huggingface model."""
     client = InferenceClient(model=model_name, provider="auto", token=HF_API_KEY)
-    return client.sumarization(payload["inputs"], parameters=payload.get("parameters"))
+    return client.summarization(payload["inputs"], parameters=payload.get("parameters"))
 
 def summarize_text(text, min_length, max_length, model_name=default_model):
     payload={
@@ -35,3 +35,40 @@ if __name__ == "__main__":
     print(Fore.YELLOW +Style.BRIGHT +"\nPlease enter the text you want to summarize:")
     user_text = input("> `").strip()
     
+    if not user_text:
+        print(Fore.RED +"\n❌ No text provided. Exiting the program.")
+    else:
+        print(Fore.YELLOW +"\nEnter the model name you want to use(e.g., facebook/bart-large-cnn):")
+        model_choice = input("Model name (press Enter for default): ").strip()
+        if not model_choice:
+            model_choice = default_model
+
+        print(Fore.YELLOW +"\nChoose your summarization style:")
+        print("1.Standard Summary(Quick and concise)")
+        print("2.Enhanced Summary(More detailed and refined)")
+        style_choice = input("Enter 1 or 2 (default is 1): ").strip()
+        if style_choice == "2":
+            min_length=80
+            max_length=200
+            print(Fore.BLUE+"Enhancing summarization progress... ????")
+        else:
+            min_length=50
+            max_length=150
+            print(Fore.BLUE+"Performing standard summarization... ????")
+
+        summary=summarize_text(
+            user_text,
+            min_length,
+            max_length,
+            model_name=model_choice,
+        )
+
+        if summary:
+            print(
+                Fore.GREEN
+                +Style.BRIGHT
+                +f"\n???? AI Summarization output for {user_name}:"
+            )
+            print(Fore.GREEN+ summary)
+        else:
+            print(Fore.RED +"\n❌ Summarization failed. Please try again.")
