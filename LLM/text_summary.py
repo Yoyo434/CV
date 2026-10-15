@@ -8,7 +8,34 @@ default_model = "google/pegasus-xsum"
 def query(payload, model_name=default_model):
     """Summarize text using selected huggingface model."""
     client = InferenceClient(model=model_name, provider="auto", token=HF_API_KEY)
-    return client.summarization(payload["inputs"], parameters=payload.get("parameters"))
+    params = payload.get("parameters", {}) or {}
+
+    try:
+        # call with the expected signature: inputs + parameters dict
+        result = client.summarization(inputs=payload["inputs"], parameters=params)
+    except Exception as e:
+        # log or print the error (you can adjust logging as needed)
+        print(Fore.RED + f"\n❌ Summarization request failed: {e}")
+        return None
+
+    # handle a few possible response shapes returned by different HF backends
+    if isinstance(result, str) and result:
+        return result
+    if isinstance(result, list) and result:
+        first = result[0]
+        if isinstance(first, dict):
+            for key in ("summary_text", "generated_text", "text"):
+                if key in first and first[key]:
+                    return first[key]
+        # fallback to stringifying the first item
+        return str(first)
+    if isinstance(result, dict):
+        for key in ("summary_text", "generated_text", "text"):
+            if key in result and result[key]:
+                return result[key]
+        return str(result)
+
+    return None
 
 def summarize_text(text, min_length, max_length, model_name=default_model):
     payload={
